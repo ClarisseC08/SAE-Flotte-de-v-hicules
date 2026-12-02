@@ -15,7 +15,8 @@ typedef struct vehicule {
 } Vehicule;
 
 
-
+// Fonction qui prend en paramètre le nom du fichier et un tableau de véhicules.
+// Elle lit les données du fichier, les stocke dans le tableau et retourne le nombre de véhicules lus.
 int lireFichier(char nomFichier[], Vehicule tab[])
 {
     // FILE *f permet de manipuler un fichier ouvert
@@ -59,7 +60,8 @@ int lireFichier(char nomFichier[], Vehicule tab[])
 }
 
 
-
+// Fonction qui prend en paramètre un tableau de véhicules et leur nombre.
+// Elle affiche les informations de chaque véhicule à l'écran et ne retourne aucune valeur.
 void afficher(Vehicule tab[], int n)
 {
     int i;
@@ -85,7 +87,9 @@ void afficher(Vehicule tab[], int n)
 }
 
 
-
+// Fonction qui prend en paramètre le nom du fichier.
+// Elle permet de saisir 10 nouveaux véhicules et de les ajouter à la fin du fichier.
+// Elle ne retourne aucune valeur.
 void ajouterVehicules(char nomFichier[])
 {
     // FILE *f permet de manipuler le fichier
@@ -151,7 +155,9 @@ void ajouterVehicules(char nomFichier[])
     fclose(f);
 }
 
-
+// Code principale du programme.
+// Il lit le fichier initial, affiche les véhicules, permet d'en ajouter 10,
+// puis relit et affiche le fichier mis à jour.
 int main()
 {
     // Tableau pouvant contenir jusqu'à MAX véhicules
