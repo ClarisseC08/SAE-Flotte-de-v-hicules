@@ -1,7 +1,14 @@
 #include <stdio.h>
+#include <string.h> 
 
 #define MAX 100          
 #define NB_NOUVEAUX 10   
+
+#define ANCIENNETE_MAX 30      
+#define KM_MAX         1000    
+#define CONSO_MIN      1      
+#define CONSO_MAX      60     
+#define ENTRETIEN_MAX  10000  
 
 
 typedef struct vehicule {
@@ -85,7 +92,6 @@ void afficher(Vehicule tab[], int n)
     }
     printf("--> %d vehicules\n", n);
 }
-
 
 // Fonction qui prend en paramètre le nom du fichier.
 // Elle permet de saisir 10 nouveaux véhicules et de les ajouter à la fin du fichier.
