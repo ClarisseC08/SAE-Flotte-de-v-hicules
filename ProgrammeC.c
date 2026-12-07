@@ -93,74 +93,210 @@ void afficher(Vehicule tab[], int n)
     printf("--> %d vehicules\n", n);
 }
 
-// Fonction qui prend en paramètre le nom du fichier.
-// Elle permet de saisir 10 nouveaux véhicules et de les ajouter à la fin du fichier.
-// Elle ne retourne aucune valeur.
-void ajouterVehicules(char nomFichier[])
+// Fonction qui prend en paramètre un message et deux limites (minimum et maximum).
+// Elle demande la saisie d'un nombre entier, vérifie sa validité et retourne la valeur saisie.
+int saisirEntier(char message[], int min, int max)
 {
-    // FILE *f permet de manipuler le fichier
-    FILE *f;
-    Vehicule v;
-    int i;
+    int x;          // Variable qui stocke le nombre entier saisi
+    int lu;         // Indique si scanf a réussi à lire un entier
+    int c;          // Permet de récupérer les caractères restants dans la saisie
+    int valide = 0; // Indique si la saisie est correcte (0 = faux, 1 = vrai)
 
-    // "a" signifie append : ouverture en mode ajout
-    // Les nouvelles données seront écrites à la fin du fichier
-    // sans supprimer les données déjà présentes
-    f = fopen(nomFichier, "a");   
+    // Tant que la saisie n'est pas valide, on redemande une valeur
+    while (valide == 0) {
+        printf("%s", message);
 
-    // Vérification que le fichier a bien été ouvert
+        // scanf retourne 1 si un entier a bien été lu
+        lu = scanf("%d", &x);
+
+        // getchar récupère le caractère suivant dans la saisie
+        c = getchar();
+
+        // Vérifie qu'un entier a été lu et que la ligne est terminée
+        if (lu == 1 && c == '\n') {
+
+            // Vérifie que le nombre est compris entre les deux limites
+            if (x >= min && x <= max)
+                valide = 1;
+            else
+                printf("  Erreur : la valeur doit etre entre %d et %d.\n", min, max);
+        } else {
+
+            printf("  Erreur : il faut saisir un nombre entier (sans lettre, ni virgule, ni point).\n");
+
+            // Vide les caractères restants jusqu'à la fin de la ligne
+            while (c != '\n' && c != EOF)
+                c = getchar();
+        }
+    }
+
+    // Retourne le nombre entier validé
+    return x;
+}
+
+
+// Fonction qui prend en paramètre un message et deux limites (minimum et maximum).
+// Elle demande la saisie d'un nombre décimal, vérifie sa validité et retourne la valeur saisie.
+float saisirReel(char message[], float min, float max)
+{
+    float x;        // Variable qui stocke le nombre décimal saisi
+    int lu;         // Indique si scanf a réussi à lire un nombre
+    int c;          // Permet de récupérer les caractères restants dans la saisie
+    int valide = 0; // Indique si la saisie est correcte (0 = faux, 1 = vrai)
+
+    // Tant que la saisie n'est pas valide, on redemande une valeur
+    while (valide == 0) {
+        printf("%s", message);
+
+        // scanf lit un nombre décimal et le stocke dans x
+        lu = scanf("%f", &x);
+        
+        // Récupère le caractère suivant dans la saisie
+        c = getchar();
+        
+        // Vérifie que le nombre a été lu et que la ligne est terminée
+        if (lu == 1 && c == '\n') {
+
+            // Vérifie que le nombre est compris entre les deux limites
+            if (x >= min && x <= max)
+                valide = 1;
+            else
+                printf("  Erreur : la valeur doit etre entre %.0f et %.0f.\n", min, max);
+        } else {
+
+            printf("  Erreur : il faut saisir un nombre avec un POINT et non une virgule (ex : 12.5).\n");
+
+            // Vide les caractères restants jusqu'à la fin de la ligne
+            while (c != '\n' && c != EOF)
+                c = getchar();
+        }
+    }
+
+    // Retourne le nombre décimal validé
+    return x;
+}
+
+
+// Fonction qui prend en paramètre le nom du fichier, un tableau de véhicules et le nombre de véhicules existants.
+// Elle permet de saisir 10 nouveaux véhicules, vérifie leurs informations et les ajoute dans le fichier CSV.
+// Elle ne retourne aucune valeur.
+void ajouterVehicules(char nomFichier[], Vehicule tab[], int n)
+{
+    FILE *f;     // Pointeur permettant de manipuler le fichier
+    int i, j;    // Variables utilisées pour parcourir les véhicules
+    int k;       // Indice du véhicule actuellement ajouté dans le tableau
+    int c;       // Permet de récupérer les caractères restants dans la saisie
+    int choix;   // Stocke le choix de catégorie du véhicule
+    int valide;  // Indique si l'immatriculation est valide
+    int doublon; // Indique si l'immatriculation existe déjà
+
+    // Vérifie que le tableau possède suffisamment de places pour les 10 nouveaux véhicules
+    if (n + NB_NOUVEAUX > MAX) {
+        printf("Erreur : plus assez de place dans le tableau (%d vehicules max)\n", MAX);
+        return;
+    }
+
+    // Ouvre le fichier en mode ajout pour écrire à la fin sans supprimer les données existantes
+    f = fopen(nomFichier, "a");
+
+    // Vérifie que le fichier a bien été ouvert
     if (f == NULL) {
         printf("Erreur : impossible d'ecrire dans %s\n", nomFichier);
         return;
     }
 
-    // La boucle permet de saisir les 10 nouveaux véhicules
+    // Boucle permettant de saisir les 10 nouveaux véhicules
     for (i = 0; i < NB_NOUVEAUX; i++) {
+
+        // Calcule l'indice du nouveau véhicule dans le tableau
+        k = n + i;
+
         printf("\n--- Vehicule %d/%d ---\n", i + 1, NB_NOUVEAUX);
-        printf("Immatriculation (ex : VE051) : ");
-        scanf("%s", v.immat);
 
-        printf("Categorie (Citadine, Berline, Utilitaire, Poids lourd) : ");
-        // L'espace avant %[^\n] permet d'ignorer les espaces et retours à la ligne précédents
-        // %[^\n] permet de lire toute la ligne jusqu'au retour à la ligne
-        // Cela permet de saisir une catégorie contenant un espace
-        scanf(" %[^\n]", v.categorie);   
+        // La saisie de l'immatriculation est répétée jusqu'à obtenir une valeur valide
+        valide = 0;
+        while (valide == 0) {
+            printf("Immatriculation (VE + 3 chiffres, ex : VE051) : ");
 
-        printf("Anciennete (annees) : ");
-        // %d permet de saisir un entier
-        // & indique l'adresse de la variable pour que scanf puisse y stocker la valeur
-        scanf("%d", &v.anciennete);
+            // %9s limite la saisie à 9 caractères maximum
+            scanf("%9s", tab[k].immat);
 
-        printf("Kilometrage (milliers de km, avec un point : 125.4) : ");
-        // %f permet de saisir un nombre décimal
-        // & indique l'adresse de la variable
-        scanf("%f", &v.km);
+            // Récupère le caractère suivant pour vérifier la fin de saisie
+            c = getchar();
 
-        printf("Consommation (L/100 km, avec un point : 5.2) : ");
-        scanf("%f", &v.conso);
+            // Vérifie si des caractères supplémentaires ont été saisis
+            if (c != '\n') {
+                printf("  Erreur : saisie trop longue ou contenant un espace.\n");
 
-        printf("Cout annuel d'entretien (euros) : ");
-        scanf("%d", &v.entretien);
+                // Vide les caractères restants jusqu'à la fin de la ligne
+                while (c != '\n' && c != EOF)
+                    c = getchar();
+            }
 
-        printf("Etat general (1 a 10) : ");
-        scanf("%d", &v.etat);
+            // Vérifie que l'immatriculation commence par VE,
+            // contient exactement 3 chiffres et se termine correctement (\0)
+            else if (!(tab[k].immat[0] == 'V' && tab[k].immat[1] == 'E'
+                       && tab[k].immat[2] >= '0' && tab[k].immat[2] <= '9'
+                       && tab[k].immat[3] >= '0' && tab[k].immat[3] <= '9'
+                       && tab[k].immat[4] >= '0' && tab[k].immat[4] <= '9'
+                       && tab[k].immat[5] == '\0')) {
+                printf("  Erreur : format attendu = VE suivi de 3 chiffres, en majuscules (ex : VE051).\n");
+            }
 
+            else {
+                // On vérifie que l'immatriculation n'existe pas déjà dans le tableau
+                doublon = 0;
+                for (j = 0; j < k; j++) {
 
-        // fprintf fonctionne comme printf mais écrit dans le fichier
-        // %s correspond à du texte
-        // %d correspond à un entier
-        // %.1f correspond à un nombre décimal avec 1 chiffre après la virgule
-        // Les virgules servent à séparer les informations dans le fichier CSV
-        // \n permet de passer à la ligne
+                    // strcmp compare deux chaînes de caractères
+                    // Si le résultat est égal à 0, les deux immatriculations sont identiques
+                    if (strcmp(tab[j].immat, tab[k].immat) == 0)
+                        doublon = 1;
+                }
+
+                // Si l'immatriculation existe déjà, on refuse la saisie
+                if (doublon == 1)
+                    printf("  Erreur : cette immatriculation existe deja.\n");
+                else
+                    valide = 1;
+            }
+        }
+
+        // Affiche les différentes catégories disponibles
+        printf("Categories : 1 = Citadine, 2 = Berline, 3 = Utilitaire, 4 = Poids lourd\n");
+
+        // Demande un choix compris entre 1 et 4
+        choix = saisirEntier("Categorie (1 a 4) : ", 1, 4);
+
+        // Selon le choix, copie le nom de la catégorie dans la structure
+        // strcpy permet de copier une chaîne de caractères dans une autre
+        if (choix == 1)
+            strcpy(tab[k].categorie, "Citadine");
+        else if (choix == 2)
+            strcpy(tab[k].categorie, "Berline");
+        else if (choix == 3)
+            strcpy(tab[k].categorie, "Utilitaire");
+        else
+            strcpy(tab[k].categorie, "Poids lourd");
+
+        // Demande les autres informations du véhicule
+        // Les fonctions saisirEntier et saisirReel vérifient les valeurs saisies avant de les enregistrer dans le tableau
+        tab[k].anciennete = saisirEntier("Anciennete (annees) : ", 0, ANCIENNETE_MAX);
+        tab[k].km         = saisirReel("Kilometrage (milliers de km, ex : 125.4) : ", 0, KM_MAX);
+        tab[k].conso      = saisirReel("Consommation (L/100 km, ex : 5.2) : ", CONSO_MIN, CONSO_MAX);
+        tab[k].entretien  = saisirEntier("Cout annuel d'entretien (euros) : ", 0, ENTRETIEN_MAX);
+        tab[k].etat       = saisirEntier("Etat general (1 a 10) : ", 1, 10);
+
+        // Écrit les informations du nouveau véhicule à la fin du fichier CSV
+        // fprintf fonctionne comme printf mais écrit directement dans le fichier
         fprintf(f, "\n%s,%s,%d,%.1f,%.1f,%d,%d",
-                v.immat, v.categorie, v.anciennete,
-                v.km, v.conso, v.entretien, v.etat);
+                tab[k].immat, tab[k].categorie, tab[k].anciennete,
+                tab[k].km, tab[k].conso, tab[k].entretien, tab[k].etat);
     }
 
-    // On ferme le fichier après avoir terminé les écritures
+    // Ferme le fichier après avoir terminé les ajouts
     fclose(f);
 }
-
 // Code principale du programme.
 // Il lit le fichier initial, affiche les véhicules, permet d'en ajouter 10,
 // puis relit et affiche le fichier mis à jour.
@@ -181,7 +317,7 @@ int main()
 
 
     // On ajoute 10 véhicules à la fin du fichier CSV
-    ajouterVehicules("flotte50.csv");
+    ajouterVehicules("flotte50.csv", flotte, n);
 
 
     // On relit le fichier pour récupérer les nouveaux véhicules ajoutés
